@@ -1,5 +1,5 @@
 // Keeps a copy on the device so it opens with no signal, and says how a new copy is coming along.
-const C='home-app-a8651a36',B='12d5f6f2',VS='1.20',BIG='app.bin',SIZE=403177,FILES=['./','index.html','app.bin'];
+const C='home-app-41e78928',B='6198fba5',VS='1.21',BIG='app.bin',SIZE=403452,FILES=['./','index.html','app.bin'];
 const tell=m=>self.clients.matchAll({includeUncontrolled:true,type:'window'}).then(l=>l.forEach(c=>c.postMessage(m)));
 async function get(c,f){const r=await fetch(new Request(f,{cache:'reload'}));if(!r.ok)throw Error(f);
   if(f!==BIG||!r.body){await c.put(f,r);return}
