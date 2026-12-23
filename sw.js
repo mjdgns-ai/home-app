@@ -1,12 +1,15 @@
 // Keeps a copy on the device so it opens with no signal, and says how a new copy is coming along.
-const C='home-app-5e47827e',B='44c893f4',VS='1.23',BIG='app.bin',SIZE=421976,FILES=['./','index.html','app.bin'];
+// The big data file only changes now and then, so it has its own store and is fetched once.
+const C='home-app-e01b18a1',D='home-app-d',B='1335c409',VS='1.24',BIG='app.bin',DATA='d-d654e2ec.bin',SIZE=424737,DSIZE=8755189,FILES=['./','index.html','app.bin'];
 const tell=m=>self.clients.matchAll({includeUncontrolled:true,type:'window'}).then(l=>l.forEach(c=>c.postMessage(m)));
-async function get(c,f){const r=await fetch(new Request(f,{cache:'reload'}));if(!r.ok)throw Error(f);
-  if(f!==BIG||!r.body){await c.put(f,r);return}
-  const rd=r.body.getReader(),a=[];let n=0,p=-1;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;const q=Math.min(99,n/SIZE*100|0);if(q!==p){p=q;tell({t:'get',p,v:VS})}}
+let got=0,all=SIZE,last=-1;
+async function get(c,f){const r=await fetch(new Request(f,{cache:f===DATA?'default':'reload'}));if(!r.ok)throw Error(f);
+  if(f!==BIG&&f!==DATA||!r.body){await c.put(f,r);return}
+  const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;const q=Math.min(99,got/all*100|0);if(q!==last){last=q;tell({t:'get',p:q,v:VS})}}
   await c.put(f,new Response(new Blob(a),{headers:{'Content-Type':r.headers.get('Content-Type')||'application/octet-stream'}}))}
-self.addEventListener('install',e=>e.waitUntil((async()=>{tell({t:'get',p:0,v:VS});const c=await caches.open(C);for(const f of FILES)await get(c,f);await self.skipWaiting()})()));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('home-app-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('install',e=>e.waitUntil((async()=>{tell({t:'get',p:0,v:VS});const c=await caches.open(C),d=await caches.open(D),need=!await d.match(DATA);got=0;last=-1;all=SIZE+(need?DSIZE:0);for(const f of FILES)await get(c,f);if(need)try{await get(d,DATA)}catch(x){}await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const n of await caches.keys())if(n.startsWith('home-app-')&&n!==C&&n!==D)await caches.delete(n);const d=await caches.open(D);for(const r of await d.keys())if(!r.url.endsWith(DATA))await d.delete(r);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='who'&&e.source)e.source.postMessage({t:'me',b:B,v:VS})});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  if(u.pathname.endsWith('/'+DATA)){e.respondWith(caches.open(D).then(async d=>{const m=await d.match(DATA);if(m)return m;const r=await fetch(e.request);if(r.ok)await d.put(DATA,r.clone());return r}));return}
   e.respondWith(caches.open(C).then(async c=>(await c.match(e.request,{ignoreSearch:true}))||(e.request.mode==='navigate'&&(await c.match('index.html')||await caches.match('index.html')))||await caches.match(e.request,{ignoreSearch:true})||fetch(e.request)))});
