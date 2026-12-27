@@ -1,6 +1,6 @@
 // Keeps a copy on the device so it opens with no signal, and says how a new copy is coming along.
 // The big data file only changes now and then, so it has its own store and is fetched once.
-const C='home-app-0c221620',D='home-app-d',B='e06fda9a',VS='2.10',BIG='app.bin',DATA='d-be1fe234.bin',SIZE=4476340,DSIZE=26029695,FILES=['./','index.html','app.bin'];
+const C='home-app-48fffec5',D='home-app-d',B='d025e8dc',VS='2.11',BIG='app.bin',DATA='d-08726824.bin',SIZE=5911343,DSIZE=26717307,FILES=['./','index.html','app.bin'];
 const tell=m=>self.clients.matchAll({includeUncontrolled:true,type:'window'}).then(l=>l.forEach(c=>c.postMessage(m)));
 let got=0,all=SIZE,last=-1;
 async function get(c,f){const r=await fetch(new Request(f,{cache:f===DATA?'default':'reload'}));if(!r.ok)throw Error(f);
